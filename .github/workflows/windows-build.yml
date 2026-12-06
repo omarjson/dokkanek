@@ -15,7 +15,15 @@ jobs:
       - name: Restore
         run: nuget restore windows\src\Dokkanek.Desktop\Dokkanek.Desktop.csproj
       - name: Build Release
-        run: msbuild windows\src\Dokkanek.Desktop\Dokkanek.Desktop.csproj /p:Configuration=Release /p:Platform="Any CPU" /m
+        shell: pwsh
+        run: |
+          msbuild windows\src\Dokkanek.Desktop\Dokkanek.Desktop.csproj /p:Configuration=Release /p:Platform="Any CPU" /m "/flp:LogFile=msbuild.log;Verbosity=normal;Encoding=UTF-8"
+          if ($LASTEXITCODE -ne 0) {
+            # أسطح أخطاء المترجم كتعليقات مقروءة من واجهة Actions ومن الـ API
+            Get-Content msbuild.log | Where-Object { $_ -match 'error [A-Z]+[0-9]+' } |
+              Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
+            exit 1
+          }
       - name: Test
         run: |
           $sln = Get-ChildItem windows -Recurse -Filter *.sln | Select-Object -First 1
