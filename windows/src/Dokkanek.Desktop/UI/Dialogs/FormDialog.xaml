@@ -12,7 +12,10 @@
           <DataTemplate>
             <StackPanel Margin="0,0,0,10">
               <TextBlock Text="{Binding Label}" FontWeight="Bold" />
-              <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" MinHeight="36" Margin="0,4,0,0" />
+              <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" MinHeight="36" Margin="0,4,0,0"
+                       Visibility="{Binding IsPlainText, Converter={StaticResource BoolToVis}}" />
+              <PasswordBox PasswordChanged="Password_Changed" MinHeight="36" Margin="0,4,0,0"
+                           Visibility="{Binding IsPassword, Converter={StaticResource BoolToVis}}" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

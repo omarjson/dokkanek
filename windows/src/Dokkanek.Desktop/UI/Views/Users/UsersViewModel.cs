@@ -1,8 +1,10 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dokkanek.Desktop.Services.Interfaces;
+using Dokkanek.Desktop.UI.Dialogs;
 
 namespace Dokkanek.Desktop.UI.Views.Users
 {
@@ -26,12 +28,30 @@ namespace Dokkanek.Desktop.UI.Views.Users
         }
 
         public ICommand RefreshCommand { get; private set; }
+        public ICommand NewCommand { get; private set; }
 
         public UsersViewModel(IUserService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
             RefreshCommand = new RelayCommand(Refresh);
+            NewCommand = new RelayCommand(New);
+        }
+
+        private void New()
+        {
+            var name = new FormField { Label = "الاسم" };
+            var username = new FormField { Label = "اسم المستخدم", Required = true };
+            var password = new FormField { Label = "كلمة المرور", Required = true, IsPassword = true };
+            var role = new FormField { Label = "الدور (ADMIN/MANAGER/CASHIER/COURIER/TECHNICIAN)", Required = true, Value = "CASHIER" };
+            if (!FormDialog.ShowForm("مستخدم جديد", new[] { name, username, password, role })) { return; }
+            try
+            {
+                _svc.Create(name.Value, username.Value.Trim(), password.Value, role.Value.Trim().ToUpperInvariant(),
+                    null, _session != null ? _session.Actor : null);
+                Refresh();
+            }
+            catch (Exception ex) { FormDialog.ShowError(ex.Message); }
         }
 
         private void Refresh()

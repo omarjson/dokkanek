@@ -1719,6 +1719,34 @@ namespace Dokkanek.Desktop.Data.Repositories
             return list;
         }
 
+        public void Add(UserRow u)
+        {
+            if (u == null)
+            {
+                throw new ArgumentNullException("u");
+            }
+            if (string.IsNullOrEmpty(u.Id))
+            {
+                u.Id = RowRepoHelper.NewId();
+            }
+            using (SQLiteConnection conn = Db.Open(_connectionString))
+            {
+                using (SQLiteCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "INSERT INTO \"User\"(Id, Name, Username, PasswordHash, Role, Active, BranchId, CreatedAt) VALUES(@id,@name,@user,@hash,@role,@active,@branch,@created);";
+                    cmd.Parameters.AddWithValue("@id", u.Id);
+                    cmd.Parameters.AddWithValue("@name", RowRepoHelper.Req(u.Name));
+                    cmd.Parameters.AddWithValue("@user", RowRepoHelper.Req(u.Username));
+                    cmd.Parameters.AddWithValue("@hash", RowRepoHelper.Req(u.PasswordHash));
+                    cmd.Parameters.AddWithValue("@role", RowRepoHelper.Req(u.Role));
+                    cmd.Parameters.AddWithValue("@active", u.Active ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@branch", RowRepoHelper.Fk(u.BranchId));
+                    cmd.Parameters.AddWithValue("@created", RowRepoHelper.ToText(DateTime.Now));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
         private static UserRow Map(SQLiteDataReader r)
         {
             UserRow u = new UserRow();

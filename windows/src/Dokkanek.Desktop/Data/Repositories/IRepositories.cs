@@ -249,7 +249,7 @@ namespace Dokkanek.Desktop.Data.Repositories
         IList<NotificationRow> ListPending(int take); IList<NotificationRow> ListRecent(int take);
     }
     public interface IAuditRepository { void Add(AuditRow row); IList<AuditRow> ListRecent(int take); }
-    public interface IUserRepository { UserRow GetById(string id); UserRow GetByUsername(string username); IList<UserRow> List(); }
+    public interface IUserRepository { UserRow GetById(string id); UserRow GetByUsername(string username); IList<UserRow> List(); void Add(UserRow u); }
     public interface IBranchRepository { IList<BranchRow> List(); void Add(BranchRow b); }
     public interface ISettingsStore
     {

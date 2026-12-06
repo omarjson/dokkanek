@@ -14,6 +14,8 @@ namespace Dokkanek.Desktop.UI.Dialogs
         public string Label { get; set; }
         public bool Required { get; set; }
         public bool IsNumber { get; set; }
+        public bool IsPassword { get; set; }
+        public bool IsPlainText { get { return !IsPassword; } }
         public double Number { get; set; }
 
         public string Value
@@ -83,6 +85,16 @@ namespace Dokkanek.Desktop.UI.Dialogs
                 }
             }
             DialogResult = true;
+        }
+
+        private void Password_Changed(object sender, RoutedEventArgs e)
+        {
+            PasswordBox box = sender as PasswordBox;
+            FormField field = box != null ? box.DataContext as FormField : null;
+            if (field != null && field.Value != box.Password)
+            {
+                field.Value = box.Password;
+            }
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)
