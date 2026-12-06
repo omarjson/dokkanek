@@ -50,5 +50,5 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Velopack release (TODO: wire velopack publish)
+      - name: "Velopack release (TODO: wire velopack publish)"
         run: echo "Velopack release on tag $env:GITHUB_REF_NAME — attach portable + installer from build job"
