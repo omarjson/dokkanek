@@ -7,5 +7,6 @@ namespace Dokkanek.Desktop.Services.Interfaces
     public interface IBranchService
     {
         IList<BranchRow> List();
+        BranchRow Create(string name, string city, string phone, ActorContext actor);
     }
 }

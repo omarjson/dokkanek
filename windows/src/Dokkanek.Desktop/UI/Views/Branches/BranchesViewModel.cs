@@ -1,8 +1,10 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dokkanek.Desktop.Services.Interfaces;
+using Dokkanek.Desktop.UI.Dialogs;
 
 namespace Dokkanek.Desktop.UI.Views.Branches
 {
@@ -26,12 +28,28 @@ namespace Dokkanek.Desktop.UI.Views.Branches
         }
 
         public ICommand RefreshCommand { get; private set; }
+        public ICommand NewCommand { get; private set; }
 
         public BranchesViewModel(IBranchService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
             RefreshCommand = new RelayCommand(Refresh);
+            NewCommand = new RelayCommand(New);
+        }
+
+        private void New()
+        {
+            var name = new FormField { Label = "اسم الفرع", Required = true };
+            var city = new FormField { Label = "المدينة" };
+            var phone = new FormField { Label = "الهاتف" };
+            if (!FormDialog.ShowForm("فرع جديد", new[] { name, city, phone })) { return; }
+            try
+            {
+                _svc.Create(name.Value.Trim(), city.Value, phone.Value, _session != null ? _session.Actor : null);
+                Refresh();
+            }
+            catch (Exception ex) { FormDialog.ShowError(ex.Message); }
         }
 
         private void Refresh()

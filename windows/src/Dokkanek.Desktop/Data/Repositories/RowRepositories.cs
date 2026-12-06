@@ -2549,6 +2549,45 @@ namespace Dokkanek.Desktop.Data.Repositories
             }
             return list;
         }
+
+        // ينشئ الفرع ومخزنه الرئيسي معا، كما يفعل app/api/branches.
+        public void Add(BranchRow b)
+        {
+            if (b == null)
+            {
+                throw new ArgumentNullException("b");
+            }
+            if (string.IsNullOrEmpty(b.Id))
+            {
+                b.Id = RowRepoHelper.NewId();
+            }
+            using (SQLiteConnection conn = Db.Open(_connectionString))
+            {
+                using (SQLiteTransaction tx = conn.BeginTransaction())
+                {
+                    using (SQLiteCommand cmd = conn.CreateCommand())
+                    {
+                        cmd.Transaction = tx;
+                        cmd.CommandText = "INSERT INTO \"Branch\"(Id, Name, City, Phone) VALUES(@id,@name,@city,@phone);";
+                        cmd.Parameters.AddWithValue("@id", b.Id);
+                        cmd.Parameters.AddWithValue("@name", RowRepoHelper.Req(b.Name));
+                        cmd.Parameters.AddWithValue("@city", RowRepoHelper.Req(b.City));
+                        cmd.Parameters.AddWithValue("@phone", RowRepoHelper.Req(b.Phone));
+                        cmd.ExecuteNonQuery();
+                    }
+                    using (SQLiteCommand wh = conn.CreateCommand())
+                    {
+                        wh.Transaction = tx;
+                        wh.CommandText = "INSERT INTO \"Warehouse\"(Id, Name, BranchId) VALUES(@id,@name,@branch);";
+                        wh.Parameters.AddWithValue("@id", RowRepoHelper.NewId());
+                        wh.Parameters.AddWithValue("@name", "المخزن الرئيسي");
+                        wh.Parameters.AddWithValue("@branch", b.Id);
+                        wh.ExecuteNonQuery();
+                    }
+                    tx.Commit();
+                }
+            }
+        }
     }
 
     #endregion
