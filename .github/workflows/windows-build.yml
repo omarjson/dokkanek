@@ -34,7 +34,21 @@ jobs:
             exit 1
           }
       - name: Portable zip
-        run: Compress-Archive -Path windows\src\Dokkanek.Desktop\bin\Release\net48\* -DestinationPath Dokkanek-portable.zip -Force
+        shell: pwsh
+        run: |
+          $src = "windows\src\Dokkanek.Desktop\bin\Release\net48"
+          if (!(Test-Path $src)) {
+            Write-Host "::error::missing build output: $src"
+            Get-ChildItem windows\src\Dokkanek.Desktop\bin -Recurse -Depth 2 -ErrorAction SilentlyContinue |
+              Select-Object -First 20 | ForEach-Object { Write-Host "::error::$($_.FullName)" }
+            exit 1
+          }
+          try {
+            Compress-Archive -Path "$src\*" -DestinationPath Dokkanek-portable.zip -Force -ErrorAction Stop
+          } catch {
+            Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')"
+            exit 1
+          }
       - name: Upload portable
         uses: actions/upload-artifact@v4
         with:
