@@ -36,8 +36,7 @@ jobs:
           }
           vstest.console.exe windows\tests\Dokkanek.Tests\bin\Release\net48\Dokkanek.Tests.dll /logger:"console;verbosity=normal" 2>&1 | Tee-Object -FilePath vstest.log
           if ($LASTEXITCODE -ne 0) {
-            Get-Content vstest.log | Where-Object { $_ -match 'Failed |Error Message|Assert|Test Run' } |
-              Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
+            Get-Content vstest.log -Tail 30 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
             exit 1
           }
       - name: Portable zip
