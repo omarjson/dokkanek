@@ -71,9 +71,9 @@ namespace Dokkanek.Desktop
             s.AddTransient<UI.Views.Sales.SalesViewModel>(sp =>
                 new UI.Views.Sales.SalesViewModel(Back<ISaleService>(sp), sp.GetRequiredService<ISessionService>()));
             s.AddTransient<UI.Views.Customers.CustomersViewModel>(sp =>
-                new UI.Views.Customers.CustomersViewModel(Back<ISaleService>(sp), sp.GetRequiredService<ISessionService>()));
+                new UI.Views.Customers.CustomersViewModel(Back<ICustomerService>(sp), sp.GetRequiredService<ISessionService>()));
             s.AddTransient<UI.Views.Products.ProductsViewModel>(sp =>
-                new UI.Views.Products.ProductsViewModel(Back<ISaleService>(sp), sp.GetRequiredService<ISessionService>()));
+                new UI.Views.Products.ProductsViewModel(Back<IProductService>(sp), sp.GetRequiredService<ISessionService>()));
             s.AddTransient<UI.Views.Settings.SettingsViewModel>(sp =>
                 new UI.Views.Settings.SettingsViewModel(Back<ISettingsService>(sp), Back<IAuthService>(sp), sp.GetRequiredService<ISessionService>()));
             s.AddTransient<UI.Views.Login.LoginViewModel>(sp =>

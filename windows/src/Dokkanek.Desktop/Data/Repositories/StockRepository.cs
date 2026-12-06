@@ -67,7 +67,7 @@ namespace Dokkanek.Desktop.Data.Repositories
                             StockMove m = new StockMove();
                             m.Id = r.IsDBNull(0) ? string.Empty : r.GetString(0);
                             m.ProductId = r.IsDBNull(1) ? string.Empty : r.GetString(1);
-                            m.Qty = r.IsDBNull(2) ? 0d : r.GetDouble(2);
+                            m.Qty = r.IsDBNull(2) ? 0m : (decimal)r.GetDouble(2);
                             m.Type = r.IsDBNull(3) ? string.Empty : r.GetString(3);
                             m.Note = r.IsDBNull(4) ? string.Empty : r.GetString(4);
                             DateTime dt;

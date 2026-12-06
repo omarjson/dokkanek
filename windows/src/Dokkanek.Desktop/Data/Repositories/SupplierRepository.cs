@@ -105,7 +105,7 @@ namespace Dokkanek.Desktop.Data.Repositories
             s.Name = r.IsDBNull(1) ? string.Empty : r.GetString(1);
             s.Phone = r.IsDBNull(2) ? string.Empty : r.GetString(2);
             s.Address = r.IsDBNull(3) ? string.Empty : r.GetString(3);
-            s.Balance = r.IsDBNull(4) ? 0d : r.GetDouble(4);
+            s.Balance = r.IsDBNull(4) ? 0m : (decimal)r.GetDouble(4);
             return s;
         }
     }

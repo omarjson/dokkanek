@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Dokkanek.Desktop.Domain.Entities
@@ -101,6 +102,9 @@ namespace Dokkanek.Desktop.Domain.Entities
         public string PayRef { get; set; }
 
         public DateTime Date { get; set; }
+
+        /// <summary>Loaded by SaleRepository.Get; not a mapped column.</summary>
+        public List<SaleItem> Items { get; set; } = new List<SaleItem>();
     }
 
     /// <summary>Mirrors Prisma model SaleItem. Float qty/price map to decimal.</summary>

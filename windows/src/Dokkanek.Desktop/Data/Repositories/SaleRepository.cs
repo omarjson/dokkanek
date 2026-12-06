@@ -170,8 +170,8 @@ namespace Dokkanek.Desktop.Data.Repositories
                         it.Id = r.IsDBNull(0) ? string.Empty : r.GetString(0);
                         it.SaleId = r.IsDBNull(1) ? string.Empty : r.GetString(1);
                         it.ProductId = r.IsDBNull(2) ? string.Empty : r.GetString(2);
-                        it.Qty = r.IsDBNull(3) ? 0d : r.GetDouble(3);
-                        it.Price = r.IsDBNull(4) ? 0d : r.GetDouble(4);
+                        it.Qty = r.IsDBNull(3) ? 0m : (decimal)r.GetDouble(3);
+                        it.Price = r.IsDBNull(4) ? 0m : (decimal)r.GetDouble(4);
                         items.Add(it);
                     }
                 }
@@ -189,10 +189,10 @@ namespace Dokkanek.Desktop.Data.Repositories
             s.CashierId = r.IsDBNull(4) ? null : r.GetString(4);
             s.Status = r.IsDBNull(5) ? "COMPLETED" : r.GetString(5);
             s.PayMethod = r.IsDBNull(6) ? "CASH" : r.GetString(6);
-            s.Subtotal = r.IsDBNull(7) ? 0d : r.GetDouble(7);
-            s.Discount = r.IsDBNull(8) ? 0d : r.GetDouble(8);
-            s.Total = r.IsDBNull(9) ? 0d : r.GetDouble(9);
-            s.Paid = r.IsDBNull(10) ? 0d : r.GetDouble(10);
+            s.Subtotal = r.IsDBNull(7) ? 0m : (decimal)r.GetDouble(7);
+            s.Discount = r.IsDBNull(8) ? 0m : (decimal)r.GetDouble(8);
+            s.Total = r.IsDBNull(9) ? 0m : (decimal)r.GetDouble(9);
+            s.Paid = r.IsDBNull(10) ? 0m : (decimal)r.GetDouble(10);
             s.PayRef = r.IsDBNull(11) ? string.Empty : r.GetString(11);
             DateTime dt;
             s.Date = !r.IsDBNull(12) && DateTime.TryParse(r.GetString(12), out dt) ? dt : DateTime.UtcNow;
