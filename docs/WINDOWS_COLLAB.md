@@ -151,6 +151,7 @@ Local agent MUST NOT run `git push` or `gh release` (user instruction).
 | 2026-09-12 | local (review) | net48 compat fixes: System.Data.SQLite.Core 1.0.118, Hosting 6.0.1, VOID→CANCELLED, Adapters bridge | done | web tree untouched (0 tracked modifications), no push |
 | 2026-09-12 | local | review fixes B1–B9: guarded decrement, warehouse-only transfer, frozen stocktake baseline, increment close + MarkClosed/ClosedAt, single-statement purchase + AwayFromZero, shift default-to-expected + guarded Close, void audit parity, busy_timeout | done-static-check | no compiler on machine; full msbuild run is CI/first-review-machine task |
 | 2026-09-12 | local | commit + push to main | done | 185 files, 12374 lines, commit dff98c1 |
+| 2026-12-06 | cloud | first green CI build (run 47643348900) | done | workflow YAML syntax fix; doubled `{{ }}` unescaped in 25 XAML + 50 CS files; `Application.FlowDirection` removed; Seed/Formatting member collisions; double→decimal in repositories; `Sale.Items`; `PendingSale.Payload`; customers/products DI types; test step via `dotnet test`; no `Any CPU` platform override so output stays in `bin\Release\net48`. Steps 1-11 all green, installer built. Logs need repo admin, so failures now surface as check-run annotations. |
 
 ## 9. ADR (Architecture Decision Records)
 
