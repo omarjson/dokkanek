@@ -5,41 +5,41 @@ using CommunityToolkit.Mvvm.Input;
 using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Suppliers
-{{
+{
     // TODO: swap to the dedicated domain service for this module.
     public class SuppliersViewModel : ObservableObject
-    {{
+    {
         private readonly ICustomerService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
         public string SearchText
-        {{
-            get {{ return _searchText; }}
-            set {{ SetProperty(ref _searchText, value); }}
-        }}
+        {
+            get { return _searchText; }
+            set { SetProperty(ref _searchText, value); }
+        }
 
         private ObservableCollection<object> _items = new ObservableCollection<object>();
         public ObservableCollection<object> Items
-        {{
-            get {{ return _items; }}
-            set {{ SetProperty(ref _items, value); }}
-        }}
+        {
+            get { return _items; }
+            set { SetProperty(ref _items, value); }
+        }
 
-        public ICommand RefreshCommand {{ get; private set; }}
+        public ICommand RefreshCommand { get; private set; }
 
         public SuppliersViewModel(ICustomerService svc, ISessionService session)
-        {{
+        {
             _svc = svc;
             _session = session;
             RefreshCommand = new RelayCommand(Refresh);
-        }}
+        }
 
         private void Refresh()
-        {{
+        {
             var list = new ObservableCollection<object>();
             try
-            {{
+            {
                 var rows = _svc != null ? _svc.List() : null;
                 if (rows != null)
                 {
@@ -49,9 +49,9 @@ namespace Dokkanek.Desktop.UI.Views.Suppliers
                         list.Add(new { Name = r.Name, Note = r.Phone });
                     }
                 }
-            }}
-            catch {{ }}
+            }
+            catch { }
             Items = list;
-        }}
-    }}
-}}
+        }
+    }
+}
