@@ -27,16 +27,10 @@ jobs:
       - name: Test
         shell: pwsh
         run: |
-          # المشروع الاختباري مستقل عن الواجهة (fakes)، فيُبنى هنا قبل تشغيل vstest
-          msbuild windows\tests\Dokkanek.Tests\Dokkanek.Tests.csproj /p:Configuration=Release /m "/flp:LogFile=msbuild-tests.log;Verbosity=normal;Encoding=UTF-8"
+          # المشروع الاختباري مستقل عن الواجهة (fakes): dotnet test يجهزه ويبنيه ويشغله
+          dotnet test windows\tests\Dokkanek.Tests\Dokkanek.Tests.csproj -c Release --logger "console;verbosity=normal" 2>&1 | Tee-Object -FilePath dotnet-test.log
           if ($LASTEXITCODE -ne 0) {
-            Get-Content msbuild-tests.log | Where-Object { $_ -match 'error [A-Z]+[0-9]+' } |
-              Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
-            exit 1
-          }
-          vstest.console.exe windows\tests\Dokkanek.Tests\bin\Release\net48\Dokkanek.Tests.dll /logger:"console;verbosity=normal" 2>&1 | Tee-Object -FilePath vstest.log
-          if ($LASTEXITCODE -ne 0) {
-            Get-Content vstest.log -Tail 30 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
+            Get-Content dotnet-test.log -Tail 40 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
             exit 1
           }
       - name: Portable zip
