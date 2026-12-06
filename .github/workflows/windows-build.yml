@@ -17,7 +17,8 @@ jobs:
       - name: Build Release
         shell: pwsh
         run: |
-          msbuild windows\src\Dokkanek.Desktop\Dokkanek.Desktop.csproj /p:Configuration=Release /p:Platform="Any CPU" /m "/flp:LogFile=msbuild.log;Verbosity=normal;Encoding=UTF-8"
+          # بلا /p:Platform: تمرير "Any CPU" يجعل المخرجات في bin\Any CPU\Release
+          msbuild windows\src\Dokkanek.Desktop\Dokkanek.Desktop.csproj /p:Configuration=Release /m "/flp:LogFile=msbuild.log;Verbosity=normal;Encoding=UTF-8"
           if ($LASTEXITCODE -ne 0) {
             # أسطح أخطاء المترجم كتعليقات مقروءة من واجهة Actions ومن الـ API
             Get-Content msbuild.log | Where-Object { $_ -match 'error [A-Z]+[0-9]+' } |
