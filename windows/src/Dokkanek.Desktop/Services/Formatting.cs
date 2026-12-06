@@ -20,7 +20,7 @@ namespace Dokkanek.Desktop.Services
             { "COURIER", "بحوزة مندوب" }, { "RETURNED", "مرتجعة" }, { "CANCELLED", "ملغاة" },
         };
 
-        private static readonly IDictionary<string, string> PayMethods = new Dictionary<string, string>
+        private static readonly IDictionary<string, string> PayMethodLabels = new Dictionary<string, string>
         {
             { "CASH", "نقدي" }, { "CARD", "بطاقة" }, { "TRANSFER", "تحويل" }, { "CREDIT", "آجل" },
         };
@@ -73,11 +73,11 @@ namespace Dokkanek.Desktop.Services
         }
 
         public string SaleStatusAr(string status) { return Ar(SaleStatus, status, status ?? ""); }
-        public string PayMethodAr(string method) { return Ar(PayMethods, method, method ?? ""); }
+        public string PayMethodAr(string method) { return Ar(PayMethodLabels, method, method ?? ""); }
         public string TicketStatusAr(string status) { return Ar(TicketStatus, status, status ?? ""); }
         public string TaskStatusAr(string status) { return Ar(TaskStatus, status, status ?? ""); }
         public string RoleAr(string role) { return Ar(Roles, role, role ?? ""); }
         public IDictionary<string, string> SaleStatuses { get { return SaleStatus; } }
-        public IDictionary<string, string> PayMethods { get { return PayMethods; } }
+        public IDictionary<string, string> PayMethods { get { return PayMethodLabels; } }
     }
 }

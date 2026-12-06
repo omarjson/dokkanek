@@ -11,7 +11,7 @@ namespace Dokkanek.Desktop.Data
     /// </summary>
     public static class Seed
     {
-        public static void Seed()
+        public static void Run()
         {
             SeedWith(Db.ConnectionString);
         }
