@@ -13,7 +13,7 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - uses: nuget/setup-nuget@v2
       - name: Restore
-        run: nuget restore windows\src\Dokkanek.Desktop\Dokkanek.Desktop.csproj
+        run: nuget restore windows\Dokkanek.Windows.sln
       - name: Build Release
         shell: pwsh
         run: |
@@ -25,14 +25,17 @@ jobs:
             exit 1
           }
       - name: Test
+        shell: pwsh
         run: |
-          $sln = Get-ChildItem windows -Recurse -Filter *.sln | Select-Object -First 1
-          $test = Get-ChildItem windows -Recurse -Filter *.Tests.csproj | Select-Object -First 1
-          if ($test) {
-            vstest.console.exe (Join-Path (Split-Path $test.FullName) "bin\Release\*.Tests.dll") | Out-Null
-          } else {
-            echo "no test project yet — skipping vstest (TODO)"
+          # المشروع الاختباري مستقل عن الواجهة (fakes)، فيُبنى هنا قبل تشغيل vstest
+          msbuild windows\tests\Dokkanek.Tests\Dokkanek.Tests.csproj /p:Configuration=Release /m "/flp:LogFile=msbuild-tests.log;Verbosity=normal;Encoding=UTF-8"
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content msbuild-tests.log | Where-Object { $_ -match 'error [A-Z]+[0-9]+' } |
+              Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_ -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A')" }
+            exit 1
           }
+          vstest.console.exe windows\tests\Dokkanek.Tests\bin\Release\net48\Dokkanek.Tests.dll /logger:"console;verbosity=normal"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Portable zip
         run: Compress-Archive -Path windows\src\Dokkanek.Desktop\bin\Release\net48\* -DestinationPath Dokkanek-portable.zip -Force
       - name: Upload portable
