@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dokkanek.Desktop.Data.Repositories;
 
 namespace Dokkanek.Desktop.Services.Interfaces
 {
@@ -96,9 +97,21 @@ namespace Dokkanek.Desktop.Services.Interfaces
         }
     }
 
-    public class StubSyncService : ISyncService
+    // عدد الفواتير المنتظرة في صندوق الصادر (PendingSale) — يقابل عدّاد
+    // outbox في الويب. تفشل القراءة بصمت فتعود صفرا بدل أن تكسر الشريط.
+    public class OutboxSyncService : ISyncService
     {
-        // TODO: count rows in PendingSale outbox table.
-        public int OutboxCount { get { return 0; } }
+        private readonly OutboxRepository _outbox;
+
+        public OutboxSyncService(OutboxRepository outbox) { _outbox = outbox; }
+
+        public int OutboxCount
+        {
+            get
+            {
+                try { return _outbox != null ? _outbox.Count() : 0; }
+                catch { return 0; }
+            }
+        }
     }
 }

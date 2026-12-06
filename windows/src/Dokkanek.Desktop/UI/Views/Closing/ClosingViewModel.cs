@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Closing
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class ClosingViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IShiftService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Closing
 
         public ICommand RefreshCommand { get; private set; }
 
-        public ClosingViewModel(ISaleService svc, ISessionService session)
+        public ClosingViewModel(IShiftService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,14 +39,14 @@ namespace Dokkanek.Desktop.UI.Views.Closing
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Recent(50) : null;
-                if (rows != null)
+                var open = _svc != null ? _svc.GetOpen() : null;
+                if (open != null)
                 {
-                    foreach (var r in rows)
+                    list.Add(new
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
-                    }
+                        Name = "وردية مفتوحة منذ " + open.OpenedAt.ToString("g"),
+                        Note = "المتوقع " + _svc.ExpectedForOpen().ToString("F2") + " د.ل (رصيد افتتاحي " + open.Opening.ToString("F2") + ")"
+                    });
                 }
             }
             catch { }

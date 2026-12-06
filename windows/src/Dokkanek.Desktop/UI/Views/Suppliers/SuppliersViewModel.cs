@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Suppliers
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class SuppliersViewModel : ObservableObject
     {
-        private readonly ICustomerService _svc;
+        private readonly ISupplierService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Suppliers
 
         public ICommand RefreshCommand { get; private set; }
 
-        public SuppliersViewModel(ICustomerService svc, ISessionService session)
+        public SuppliersViewModel(ISupplierService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -46,7 +45,7 @@ namespace Dokkanek.Desktop.UI.Views.Suppliers
                     foreach (var r in rows)
                     {
                         if (!string.IsNullOrEmpty(SearchText) && r.Name != null && !r.Name.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.Name, Note = r.Phone });
+                        list.Add(new { Name = r.Name, Note = r.Phone + " · " + r.Balance.ToString("F2") + " د.ل" });
                     }
                 }
             }

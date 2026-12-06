@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Audit
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class AuditViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IAuditService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Audit
 
         public ICommand RefreshCommand { get; private set; }
 
-        public AuditViewModel(ISaleService svc, ISessionService session)
+        public AuditViewModel(IAuditService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -45,8 +44,8 @@ namespace Dokkanek.Desktop.UI.Views.Audit
                 {
                     foreach (var r in rows)
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        if (!string.IsNullOrEmpty(SearchText) && r.Action != null && !r.Action.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.Action + " · " + r.Entity, Note = r.Details + " · " + r.Username });
                     }
                 }
             }

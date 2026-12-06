@@ -6,7 +6,6 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Transfers
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class TransfersViewModel : ObservableObject
     {
         private readonly IProductService _svc;

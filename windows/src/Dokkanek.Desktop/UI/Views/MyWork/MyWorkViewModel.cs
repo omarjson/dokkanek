@@ -6,7 +6,6 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.MyWork
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class MyWorkViewModel : ObservableObject
     {
         private readonly ISaleService _svc;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dokkanek.Desktop.Data.Repositories;
 using Dokkanek.Desktop.Services.Interfaces;
 
@@ -32,6 +33,12 @@ namespace Dokkanek.Desktop.Services
                 return n;
             }
             catch { return null; }
+        }
+
+        public IList<NotificationRow> Recent(int take)
+        {
+            try { return _repo.ListRecent(take <= 0 ? 200 : take); }
+            catch { return new List<NotificationRow>(); }
         }
 
         public int RetryPending()

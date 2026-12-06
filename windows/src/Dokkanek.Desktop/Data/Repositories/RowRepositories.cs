@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
+using Dokkanek.Desktop.Services;
 
 namespace Dokkanek.Desktop.Data.Repositories
 {
@@ -1610,6 +1611,35 @@ namespace Dokkanek.Desktop.Data.Repositories
                 // Never throws by contract.
             }
         }
+
+        public IList<AuditRow> ListRecent(int take)
+        {
+            List<AuditRow> list = new List<AuditRow>();
+            using (SQLiteConnection conn = Db.Open(_connectionString))
+            {
+                using (SQLiteCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT UserId, Username, Action, Entity, EntityId, Details, CreatedAt FROM \"AuditLog\" ORDER BY CreatedAt DESC LIMIT @take;";
+                    RowRepoHelper.AddTake(cmd, take);
+                    using (SQLiteDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            AuditRow a = new AuditRow();
+                            a.UserId = RowRepoHelper.StrNull(r, 0);
+                            a.Username = RowRepoHelper.Str(r, 1);
+                            a.Action = RowRepoHelper.Str(r, 2);
+                            a.Entity = RowRepoHelper.Str(r, 3);
+                            a.EntityId = RowRepoHelper.Str(r, 4);
+                            a.Details = RowRepoHelper.Str(r, 5);
+                            a.Date = RowRepoHelper.ParseDate(r, 6);
+                            list.Add(a);
+                        }
+                    }
+                }
+            }
+            return list;
+        }
     }
 
     #endregion
@@ -1667,6 +1697,26 @@ namespace Dokkanek.Desktop.Data.Repositories
                 }
             }
             return null;
+        }
+
+        public IList<UserRow> List()
+        {
+            List<UserRow> list = new List<UserRow>();
+            using (SQLiteConnection conn = Db.Open(_connectionString))
+            {
+                using (SQLiteCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT Id, Name, Username, PasswordHash, Role, Active, BranchId FROM \"User\" ORDER BY Name ASC;";
+                    using (SQLiteDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            list.Add(Map(r));
+                        }
+                    }
+                }
+            }
+            return list;
         }
 
         private static UserRow Map(SQLiteDataReader r)
@@ -2453,6 +2503,47 @@ namespace Dokkanek.Desktop.Data.Repositories
                         return null;
                     }
                     return id;
+                }
+            }
+        }
+    }
+
+    #endregion
+
+    #region Warehouse store
+
+    public class WarehouseStoreAdapter : IWarehouseStore
+    {
+        private readonly string _connectionString;
+
+        public WarehouseStoreAdapter(string connectionString)
+        {
+            if (connectionString == null)
+            {
+                throw new ArgumentNullException("connectionString");
+            }
+            _connectionString = connectionString;
+        }
+
+        public string GetName(string warehouseId)
+        {
+            if (string.IsNullOrEmpty(warehouseId))
+            {
+                return null;
+            }
+            using (SQLiteConnection conn = Db.Open(_connectionString))
+            {
+                using (SQLiteCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT Name FROM \"Warehouse\" WHERE Id = @id LIMIT 1;";
+                    cmd.Parameters.AddWithValue("@id", warehouseId);
+                    object v = cmd.ExecuteScalar();
+                    if (v == null || v == DBNull.Value)
+                    {
+                        return null;
+                    }
+                    string name = Convert.ToString(v);
+                    return string.IsNullOrEmpty(name) ? null : name;
                 }
             }
         }

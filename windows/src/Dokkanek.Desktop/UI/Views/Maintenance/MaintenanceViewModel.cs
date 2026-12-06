@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Maintenance
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class MaintenanceViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IMaintenanceService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Maintenance
 
         public ICommand RefreshCommand { get; private set; }
 
-        public MaintenanceViewModel(ISaleService svc, ISessionService session)
+        public MaintenanceViewModel(IMaintenanceService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,13 +39,13 @@ namespace Dokkanek.Desktop.UI.Views.Maintenance
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Recent(50) : null;
+                var rows = _svc != null ? _svc.ListRecent(50) : null;
                 if (rows != null)
                 {
                     foreach (var r in rows)
                     {
                         if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        list.Add(new { Name = r.No, Note = r.CustomerName + " · " + r.Device + " · " + r.Status });
                     }
                 }
             }

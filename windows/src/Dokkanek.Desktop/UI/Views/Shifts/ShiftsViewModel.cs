@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Shifts
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class ShiftsViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IShiftService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Shifts
 
         public ICommand RefreshCommand { get; private set; }
 
-        public ShiftsViewModel(ISaleService svc, ISessionService session)
+        public ShiftsViewModel(IShiftService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,13 +39,13 @@ namespace Dokkanek.Desktop.UI.Views.Shifts
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Recent(50) : null;
+                var rows = _svc != null ? _svc.History(50) : null;
                 if (rows != null)
                 {
                     foreach (var r in rows)
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        if (!string.IsNullOrEmpty(SearchText) && r.Status != null && !r.Status.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.OpenedAt.ToString("g"), Note = r.Status + " · " + r.Opening.ToString("F2") + " د.ل" });
                     }
                 }
             }

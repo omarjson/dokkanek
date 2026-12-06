@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Delivery
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class DeliveryViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IDeliveryService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Delivery
 
         public ICommand RefreshCommand { get; private set; }
 
-        public DeliveryViewModel(ISaleService svc, ISessionService session)
+        public DeliveryViewModel(IDeliveryService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,13 +39,13 @@ namespace Dokkanek.Desktop.UI.Views.Delivery
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Recent(50) : null;
+                var rows = _svc != null ? _svc.ListTasks(50) : null;
                 if (rows != null)
                 {
                     foreach (var r in rows)
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        if (!string.IsNullOrEmpty(SearchText) && r.CourierName != null && !r.CourierName.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.CourierName, Note = r.Status + " · " + r.CodAmount.ToString("F2") + " د.ل" });
                     }
                 }
             }

@@ -153,6 +153,8 @@ Local agent MUST NOT run `git push` or `gh release` (user instruction).
 | 2026-09-12 | local | commit + push to main | done | 185 files, 12374 lines, commit dff98c1 |
 | 2026-12-06 | cloud | first green CI build (run 47643348900) | done | workflow YAML syntax fix; doubled `{{ }}` unescaped in 25 XAML + 50 CS files; `Application.FlowDirection` removed; Seed/Formatting member collisions; double→decimal in repositories; `Sale.Items`; `PendingSale.Payload`; customers/products DI types; test step via `dotnet test`; no `Any CPU` platform override so output stays in `bin\Release\net48`. Steps 1-11 all green, installer built. Logs need repo admin, so failures now surface as check-run annotations. |
 
+| 2026-12-06 | cloud | DI wiring: real repositories + services, `Seed.Run` at startup, real outbox count, module ViewModels off the ISaleService stand-in | done | `App.ConfigureServices` now composes 17 row repositories, settings/branch/warehouse stores, transient `SqliteUnitOfWork`, and all domain services; `Back<T>` null stub removed in favour of `GetRequiredService`. Added `IUserService`, `IAuditService.Recent`, `INotificationService.Recent` (+ repo `List`/`ListRecent`) so Users/Audit/Notifications read real rows. Branches and Developers have no backend service yet and remain placeholders. No compiler on this host: build/test verified by CI only. |
+
 ## 9. ADR (Architecture Decision Records)
 
 * ADR-001 (2026-09-12): WPF net48 over Avalonia — Win7 + thermal printing guarantee.

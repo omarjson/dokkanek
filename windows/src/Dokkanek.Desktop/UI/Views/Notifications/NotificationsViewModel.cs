@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Notifications
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class NotificationsViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly INotificationService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Notifications
 
         public ICommand RefreshCommand { get; private set; }
 
-        public NotificationsViewModel(ISaleService svc, ISessionService session)
+        public NotificationsViewModel(INotificationService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -45,8 +44,8 @@ namespace Dokkanek.Desktop.UI.Views.Notifications
                 {
                     foreach (var r in rows)
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        if (!string.IsNullOrEmpty(SearchText) && r.To != null && !r.To.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.To, Note = r.Template + " · " + r.Status });
                     }
                 }
             }

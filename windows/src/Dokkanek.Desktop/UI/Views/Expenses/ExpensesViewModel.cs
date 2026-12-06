@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Expenses
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class ExpensesViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IExpenseService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Expenses
 
         public ICommand RefreshCommand { get; private set; }
 
-        public ExpensesViewModel(ISaleService svc, ISessionService session)
+        public ExpensesViewModel(IExpenseService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,13 +39,13 @@ namespace Dokkanek.Desktop.UI.Views.Expenses
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Recent(50) : null;
+                var rows = _svc != null ? _svc.List() : null;
                 if (rows != null)
                 {
                     foreach (var r in rows)
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        if (!string.IsNullOrEmpty(SearchText) && r.Title != null && !r.Title.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.Title, Note = r.Amount.ToString("F2") + " د.ل" });
                     }
                 }
             }

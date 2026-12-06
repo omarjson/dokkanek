@@ -242,8 +242,8 @@ namespace Dokkanek.Desktop.Data.Repositories
         void MarkSent(string id, DateTime sentAt); void MarkFailed(string id, string error);
         IList<NotificationRow> ListPending(int take); IList<NotificationRow> ListRecent(int take);
     }
-    public interface IAuditRepository { void Add(AuditRow row); }
-    public interface IUserRepository { UserRow GetById(string id); UserRow GetByUsername(string username); }
+    public interface IAuditRepository { void Add(AuditRow row); IList<AuditRow> ListRecent(int take); }
+    public interface IUserRepository { UserRow GetById(string id); UserRow GetByUsername(string username); IList<UserRow> List(); }
     public interface ISettingsStore
     {
         IDictionary<string, string> GetAll(); string Get(string key, string fallback); void Set(string key, string value);

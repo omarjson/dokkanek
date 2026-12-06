@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Stocktake
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class StocktakeViewModel : ObservableObject
     {
-        private readonly IProductService _svc;
+        private readonly IStocktakeService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Stocktake
 
         public ICommand RefreshCommand { get; private set; }
 
-        public StocktakeViewModel(IProductService svc, ISessionService session)
+        public StocktakeViewModel(IStocktakeService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,10 +39,14 @@ namespace Dokkanek.Desktop.UI.Views.Stocktake
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Search(SearchText ?? "", 50) : null;
+                var rows = _svc != null ? _svc.Recent(50) : null;
                 if (rows != null)
                 {
-                    foreach (var r in rows) { list.Add(new { Name = r.Name, Note = r.SalePrice.ToString() }); }
+                    foreach (var r in rows)
+                    {
+                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.No, Note = r.Status + " · " + r.Note });
+                    }
                 }
             }
             catch { }
