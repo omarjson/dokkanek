@@ -92,7 +92,7 @@ namespace Dokkanek.Desktop.Domain.Entities
         public string No { get; set; }
 
         /// <summary>Serialized sale payload (JSON).</summary>
-        public string PayloadJson { get; set; }
+        public string Payload { get; set; }
 
         /// <summary>Outbox status (for example PENDING, SENDING, FAILED).</summary>
         [MaxLength(32)]
