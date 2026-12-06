@@ -2510,6 +2510,49 @@ namespace Dokkanek.Desktop.Data.Repositories
 
     #endregion
 
+    #region Branch
+
+    public class BranchRowRepository : IBranchRepository
+    {
+        private readonly string _connectionString;
+
+        public BranchRowRepository(string connectionString)
+        {
+            if (connectionString == null)
+            {
+                throw new ArgumentNullException("connectionString");
+            }
+            _connectionString = connectionString;
+        }
+
+        public IList<BranchRow> List()
+        {
+            List<BranchRow> list = new List<BranchRow>();
+            using (SQLiteConnection conn = Db.Open(_connectionString))
+            {
+                using (SQLiteCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT Id, Name, City, Phone FROM \"Branch\" ORDER BY Name ASC;";
+                    using (SQLiteDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            BranchRow b = new BranchRow();
+                            b.Id = RowRepoHelper.Str(r, 0);
+                            b.Name = RowRepoHelper.Str(r, 1);
+                            b.City = RowRepoHelper.Str(r, 2);
+                            b.Phone = RowRepoHelper.Str(r, 3);
+                            list.Add(b);
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+    }
+
+    #endregion
+
     #region Warehouse store
 
     public class WarehouseStoreAdapter : IWarehouseStore

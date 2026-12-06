@@ -155,6 +155,8 @@ Local agent MUST NOT run `git push` or `gh release` (user instruction).
 
 | 2026-12-06 | cloud | DI wiring: real repositories + services, `Seed.Run` at startup, real outbox count, module ViewModels off the ISaleService stand-in | done | `App.ConfigureServices` now composes 17 row repositories, settings/branch/warehouse stores, transient `SqliteUnitOfWork`, and all domain services; `Back<T>` null stub removed in favour of `GetRequiredService`. Added `IUserService`, `IAuditService.Recent`, `INotificationService.Recent` (+ repo `List`/`ListRecent`) so Users/Audit/Notifications read real rows. Branches and Developers have no backend service yet and remain placeholders. No compiler on this host: build/test verified by CI only. |
 
+| 2026-12-06 | cloud | screens open through DI: `ViewLocator` maps 30 nav keys to view + view model, `MainWindow` navigates on startup, branch/developer screens get real services | done | `MainWindowViewModel.SelectedView` now holds a `UserControl` built by `UI/Navigation/ViewLocator` (DataContext resolved from `App.Services`) instead of a key string; added `IBranchService`/`BranchRow`/`BranchRowRepository`; Developers screen reads `api_key`/WhatsApp/backups from settings and `IBackupService`. All 30 locator view types matched against their XAML `x:Class`. No compiler on this host: build/test verified by CI only. |
+
 ## 9. ADR (Architecture Decision Records)
 
 * ADR-001 (2026-09-12): WPF net48 over Avalonia — Win7 + thermal printing guarantee.

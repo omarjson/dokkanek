@@ -45,6 +45,12 @@ namespace Dokkanek.Desktop.Data.Repositories
         public CustomerRow() { Id = ""; Name = ""; Phone = ""; Address = ""; }
     }
 
+    public class BranchRow
+    {
+        public string Id { get; set; } public string Name { get; set; } public string City { get; set; } public string Phone { get; set; }
+        public BranchRow() { Id = ""; Name = ""; City = ""; Phone = ""; }
+    }
+
     public class SupplierRow
     {
         public string Id { get; set; } public string Name { get; set; } public string Phone { get; set; }
@@ -244,6 +250,7 @@ namespace Dokkanek.Desktop.Data.Repositories
     }
     public interface IAuditRepository { void Add(AuditRow row); IList<AuditRow> ListRecent(int take); }
     public interface IUserRepository { UserRow GetById(string id); UserRow GetByUsername(string username); IList<UserRow> List(); }
+    public interface IBranchRepository { IList<BranchRow> List(); }
     public interface ISettingsStore
     {
         IDictionary<string, string> GetAll(); string Get(string key, string fallback); void Set(string key, string value);

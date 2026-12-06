@@ -17,11 +17,18 @@ namespace Dokkanek.Desktop.UI
                 if (App.Services != null)
                 {
                     var vm = App.Services.GetService<MainWindowViewModel>();
-                    if (vm != null) { DataContext = vm; return; }
+                    if (vm != null)
+                    {
+                        DataContext = vm;
+                        vm.NavigateTo("Dashboard");
+                        return;
+                    }
                 }
             }
             catch { }
-            DataContext = new MainWindowViewModel(new SessionService());
+            var fallback = new MainWindowViewModel(new SessionService());
+            DataContext = fallback;
+            fallback.NavigateTo("Dashboard");
         }
     }
 }

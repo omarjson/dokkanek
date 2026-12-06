@@ -6,10 +6,9 @@ using Dokkanek.Desktop.Services.Interfaces;
 
 namespace Dokkanek.Desktop.UI.Views.Branches
 {
-    // TODO: swap to the dedicated domain service for this module.
     public class BranchesViewModel : ObservableObject
     {
-        private readonly ISaleService _svc;
+        private readonly IBranchService _svc;
         private readonly ISessionService _session;
 
         private string _searchText;
@@ -28,7 +27,7 @@ namespace Dokkanek.Desktop.UI.Views.Branches
 
         public ICommand RefreshCommand { get; private set; }
 
-        public BranchesViewModel(ISaleService svc, ISessionService session)
+        public BranchesViewModel(IBranchService svc, ISessionService session)
         {
             _svc = svc;
             _session = session;
@@ -40,13 +39,13 @@ namespace Dokkanek.Desktop.UI.Views.Branches
             var list = new ObservableCollection<object>();
             try
             {
-                var rows = _svc != null ? _svc.Recent(50) : null;
+                var rows = _svc != null ? _svc.List() : null;
                 if (rows != null)
                 {
                     foreach (var r in rows)
                     {
-                        if (!string.IsNullOrEmpty(SearchText) && r.No != null && !r.No.Contains(SearchText)) { continue; }
-                        list.Add(new { Name = r.No, Note = r.Total.ToString() + " د.ل" });
+                        if (!string.IsNullOrEmpty(SearchText) && r.Name != null && !r.Name.Contains(SearchText)) { continue; }
+                        list.Add(new { Name = r.Name, Note = r.City + " · " + r.Phone });
                     }
                 }
             }

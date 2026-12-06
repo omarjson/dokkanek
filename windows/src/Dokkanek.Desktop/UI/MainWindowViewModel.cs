@@ -91,11 +91,16 @@ namespace Dokkanek.Desktop.UI
             LogoutCommand = new RelayCommand(Logout);
         }
 
-        private void Navigate(string key)
+        // يبني الشاشة عبر ViewLocator (ومعها DataContext من DI) ويضعها في الإطار.
+        public void NavigateTo(string key)
         {
-            // TODO: resolve view via DI + RequireAuth guard.
-            SelectedView = key;
+            if (!Navigation.RequireAuth.Check(_session)) { key = "Login"; }
+            var view = Navigation.ViewLocator.Create(key);
+            if (view != null) { SelectedView = view; return; }
+            SelectedView = key; // مفتاح غير معروف: نص احتياطي
         }
+
+        private void Navigate(string key) { NavigateTo(key); }
 
         private void ToggleNav() { }
 

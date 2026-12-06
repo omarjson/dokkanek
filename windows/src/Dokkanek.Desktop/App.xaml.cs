@@ -72,6 +72,7 @@ namespace Dokkanek.Desktop
             // every call opens its own short-lived connection) ----
             s.AddSingleton<IAuditRepository>(new AuditRowRepository(cs));
             s.AddSingleton<IUserRepository>(new UserRowRepository(cs));
+            s.AddSingleton<IBranchRepository>(new BranchRowRepository(cs));
             s.AddSingleton<IProductRepository>(new ProductRowRepository(cs));
             s.AddSingleton<ISaleRepository>(new SaleRowRepository(cs));
             s.AddSingleton<ICustomerRepository>(new CustomerRowRepository(cs));
@@ -112,6 +113,7 @@ namespace Dokkanek.Desktop
             s.AddSingleton<ISettingsService, SettingsService>();
             s.AddSingleton<INotificationService, NotificationService>();
             s.AddSingleton<IUserService, UserService>();
+            s.AddSingleton<IBranchService, BranchService>();
 
             s.AddTransient<ICustomerService, CustomerService>();
             s.AddTransient<IDeliveryService, DeliveryService>();
@@ -218,6 +220,12 @@ namespace Dokkanek.Desktop
             s.AddTransient<UI.Views.Users.UsersViewModel>(sp =>
                 new UI.Views.Users.UsersViewModel(
                     sp.GetRequiredService<IUserService>(), sp.GetRequiredService<ISessionService>()));
+            s.AddTransient<UI.Views.Branches.BranchesViewModel>(sp =>
+                new UI.Views.Branches.BranchesViewModel(
+                    sp.GetRequiredService<IBranchService>(), sp.GetRequiredService<ISessionService>()));
+            s.AddTransient<UI.Views.Developers.DevelopersViewModel>(sp =>
+                new UI.Views.Developers.DevelopersViewModel(
+                    sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<IBackupService>()));
         }
 
         private void ApplyBrandColor()
