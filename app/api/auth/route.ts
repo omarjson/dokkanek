@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { hashPassword } from "@/lib/auth";
+import { SESSION_COOKIE, hashPassword, sessionCookieOptions, signSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 
 // حد بسيط ضد التخمين: 5 محاولات فاشلة لكل مستخدم خلال 5 دقائق
@@ -23,18 +23,12 @@ export async function POST(req: Request) {
   attempts.delete(key);
   await audit("LOGIN", "User", user.id, `دخول ${user.name}`, user.name, user.id);
   const res = NextResponse.json({ ok: true, name: user.name, role: user.role });
-  res.cookies.set("dk_session", user.id, {
-    httpOnly: true,
-    path: "/",
-    maxAge: 60 * 60 * 12,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
+  res.cookies.set(SESSION_COOKIE, await signSession(user.id), sessionCookieOptions());
   return res;
 }
 
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set("dk_session", "", { path: "/", maxAge: 0 });
+  res.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }

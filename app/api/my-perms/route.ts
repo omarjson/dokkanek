@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { readSessionId } from "@/lib/auth";
 import { getRolePerms } from "@/lib/permissions";
-import { cookies } from "next/headers";
 
 // صلاحيات المستخدم الحالي — تستعملها القائمة الجانبية لإخفاء ما لا يملكه
 export async function GET() {
-  const id = cookies().get("dk_session")?.value;
+  const id = await readSessionId();
   if (!id) return NextResponse.json({ perms: [] });
   const me = await prisma.user.findUnique({ where: { id } });
   if (!me) return NextResponse.json({ perms: [] });

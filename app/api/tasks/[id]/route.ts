@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   const b = await req.json();
   const data: Record<string, unknown> = {};
   if (b.status) data.status = b.status;

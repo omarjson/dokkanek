@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { hasPerm } from "@/lib/permissions";
 import { audit } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 async function who() {
-  const id = cookies().get("dk_session")?.value;
-  if (!id) return null;
-  return prisma.user.findUnique({ where: { id } });
+  return currentUser();
 }
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {

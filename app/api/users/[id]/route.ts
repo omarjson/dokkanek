@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { hashPassword } from "@/lib/auth";
 import { hasPerm } from "@/lib/permissions";
 import { audit } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 // تفعيل/تعطيل، تغيير الدور، تصفير كلمة المرور — بصلاحية المستخدمين (لا حذف لحفظ السجلات)
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const sid = cookies().get("dk_session")?.value;
-  const me = sid ? await prisma.user.findUnique({ where: { id: sid } }) : null;
+  const me = await currentUser();
   if (!me || !(await hasPerm(me.role, "users.manage"))) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
   }

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { hasPerm } from "@/lib/permissions";
-import { cookies } from "next/headers";
 
 export async function GET() {
   const rows = await prisma.setting.findMany();
@@ -19,9 +19,7 @@ export async function POST(req: Request) {
 }
 
 async function saveSettings(req: Request) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   if (!me || !(await hasPerm(me.role, "settings.edit"))) {
     return NextResponse.json({ error: "الإعدادات للمالك فقط" }, { status: 403 });
   }

@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { hasPerm } from "@/lib/permissions";
-import { cookies } from "next/headers";
 
 // إلغاء فاتورة: يرجع الكميات للمخزون ويعكس دين الزبون — مع سجل كامل
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   const b = await req.json().catch(() => ({}));
   if (b.action !== "void") return NextResponse.json({ error: "إجراء غير معروف" }, { status: 400 });
   if (!(await hasPerm(me?.role, "sales.void"))) {

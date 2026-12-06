@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { hasPerm } from "@/lib/permissions";
-import { cookies } from "next/headers";
 
 // تسجيل فاتورة شراء: تزيد المخزون + حركة IN + دين للمورد لو غير مدفوعة
 export async function POST(req: Request) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   const b = await req.json();
   const items = (b.items || []) as { productId: string; qty: number; price: number }[];
   if (!me || !(await hasPerm(me.role, "purchases.manage"))) {
@@ -50,6 +48,8 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
+  const me = await currentUser();
+  if (!me) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const list = await prisma.purchase.findMany({
     orderBy: { date: "desc" },
     take: 100,

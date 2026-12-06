@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { createSale } from "@/lib/sales";
-import { cookies } from "next/headers";
 
 export async function GET() {
+  const me = await currentUser();
+  if (!me) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const sales = await prisma.sale.findMany({
     orderBy: { date: "desc" },
     take: 100,
@@ -13,9 +15,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   const b = await req.json();
   try {
     const r = await createSale(b, me);

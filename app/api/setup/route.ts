@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { hashPassword } from "@/lib/auth";
+import { SESSION_COOKIE, hashPassword, sessionCookieOptions, signSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { PRESETS } from "@/lib/modules";
 
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
   await audit("CREATE", "User", admin.id, `تثبيت المنظومة وإنشاء المدير ${username}`, admin.name, admin.id);
 
   const res = NextResponse.json({ ok: true, name: admin.name });
-  res.cookies.set("dk_session", admin.id, { httpOnly: true, path: "/", maxAge: 60 * 60 * 12, sameSite: "lax" });
+  res.cookies.set(SESSION_COOKIE, await signSession(admin.id), sessionCookieOptions());
   return res;
 }
 

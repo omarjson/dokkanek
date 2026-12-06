@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 export async function POST(req: Request) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   const b = await req.json();
   const amount = Number(b.amount || 0);
   if (amount <= 0) return NextResponse.json({ error: "المبلغ غير صالح" }, { status: 400 });

@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 // سداد دين مورد (ينقص المستحق عليه) — يُقبل من أي دور مسجل دخول
 export async function POST(req: Request) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   if (!me) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const amount = Number(b.amount || 0);

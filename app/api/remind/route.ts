@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { queueNotification } from "@/lib/notify";
-import { cookies } from "next/headers";
 
 // تذكير زبون مدين عبر طابور التنبيهات (يُرسل عند تفعيل المزود)
 export async function POST(req: Request) {
-  const me = cookies().get("dk_session")?.value
-    ? await prisma.user.findUnique({ where: { id: cookies().get("dk_session")!.value } })
-    : null;
+  const me = await currentUser();
   if (!me) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const c = b.customerId ? await prisma.customer.findUnique({ where: { id: b.customerId } }) : null;

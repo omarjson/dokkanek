@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { cookies } from "next/headers";
+import { readSessionId } from "@/lib/auth";
 
 function csvCell(v: unknown): string {
   const s = String(v ?? "");
@@ -13,7 +13,7 @@ function toCSV(header: string[], rows: unknown[][]): string {
 
 // تصدير CSV (يفتح في Excel مباشرة): sales | products | customers | stock
 export async function GET(req: Request) {
-  const id = cookies().get("dk_session")?.value;
+  const id = await readSessionId();
   if (!id) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") || "sales";

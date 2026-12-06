@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 async function who() {
-  const id = cookies().get("dk_session")?.value;
-  if (!id) return null;
-  return prisma.user.findUnique({ where: { id } });
+  return currentUser();
 }
 
 // سجل تحويل بضاعة بين مخزنين: حركتا OUT/IN بنفس المرجع + نقل تبعية الصنف للمخزن المستلم
@@ -40,6 +38,8 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
+  const me = await who();
+  if (!me) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const moves = await prisma.stockMove.findMany({
     where: { type: "TRANSFER" },
     orderBy: { date: "desc" },
